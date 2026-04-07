@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Progress Tracker</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#0f172a,#1e1b4b,#0ea5e9);
+color:white;
+display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+width:220px;
+height:100vh;
+position:fixed;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+padding:20px;
+}
+
+.sidebar h2{
+color:#38bdf8;
+}
+
+.sidebar a{
+display:block;
+color:white;
+text-decoration:none;
+padding:10px;
+margin:5px 0;
+border-radius:8px;
+}
+
+.sidebar a:hover,
+.active{
+background:#6366f1;
+}
+
+/* MAIN */
+.main{
+margin-left:240px;
+padding:20px;
+width:100%;
+}
+
+.header h1{
+margin:0;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:15px;
+margin-top:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+padding:20px;
+border-radius:12px;
+box-shadow:0 0 10px rgba(0,0,0,0.3);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+canvas{
+background:rgba(255,255,255,0.05);
+padding:10px;
+border-radius:10px;
+margin-top:20px;
+}
+
+.progress-bar{
+background:#1e293b;
+border-radius:20px;
+overflow:hidden;
+margin:10px 0;
+}
+
+.fill{
+height:12px;
+background:linear-gradient(90deg,#6366f1,#38bdf8);
+width:0%;
+transition:2s;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Study Planner</h2>
+
+    <a class="nav-item" href="dashboard.html">📊 Dashboard</a>
+    <a class="nav-item" href="subjects.html">📘 Add Subjects</a>
+    <a class="nav-item active" href="plan.html">📅 Study Plan</a>
+    <a class="nav-item" href="settings.html">⚙️ Settings</a>
+    <a class="nav-item" href="logout.html">🚪 Logout</a>
+</div>
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">
+<h1>Your Progress Dashboard 📊</h1>
+<p>Track your study performance and cognitive load efficiency</p>
+</div>
+
+<!-- KPI CARDS -->
+<div class="cards">
+<div class="card" id="hours">Total Hours: 0</div>
+<div class="card" id="completed">Completed Tasks: 0</div>
+<div class="card" id="pending">Pending Tasks: 0</div>
+<div class="card" id="score">Productivity: 0%</div>
+</div>
+
+<!-- CHARTS -->
+<canvas id="lineChart"></canvas>
+<canvas id="barChart"></canvas>
+<canvas id="pieChart"></canvas>
+
+<!-- PROGRESS BARS -->
+<h2>Subject Progress</h2>
+
+<div>
+<p>Math</p>
+<div class="progress-bar"><div class="fill" id="math"></div></div>
+
+<p>Science</p>
+<div class="progress-bar"><div class="fill" id="science"></div></div>
+
+<p>English</p>
+<div class="progress-bar"><div class="fill" id="english"></div></div>
+</div>
+
+</div>
+
+<script>
+
+// GET DATA FROM LOCALSTORAGE
+let plans = JSON.parse(localStorage.getItem("plans")) || [];
+
+// SIMULATION DATA IF EMPTY
+if(plans.length === 0){
+plans = [
+{subject:"Math", status:"done", duration:2},
+{subject:"Science", status:"pending", duration:1},
+{subject:"English", status:"done", duration:3}
+];
+}
+
+// CALCULATIONS
+let completed = plans.filter(p=>p.status==="done").length;
+let pending = plans.length - completed;
+let hours = plans.reduce((sum,p)=>sum + (p.duration||1),0);
+let score = plans.length ? Math.round((completed/plans.length)*100) : 0;
+
+// UPDATE CARDS
+document.getElementById("hours").innerText="Total Hours: "+hours;
+document.getElementById("completed").innerText="Completed Tasks: "+completed;
+document.getElementById("pending").innerText="Pending Tasks: "+pending;
+document.getElementById("score").innerText="Productivity: "+score+"%";
+
+// LINE CHART
+new Chart(document.getElementById("lineChart"),{
+type:"line",
+data:{
+labels:["Mon","Tue","Wed","Thu","Fri"],
+datasets:[{
+label:"Study Hours",
+data:[2,3,4,5,6],
+borderColor:"#38bdf8"
+}]
+}
+});
+
+// BAR CHART
+new Chart(document.getElementById("barChart"),{
+type:"bar",
+data:{
+labels:["Math","Science","English"],
+datasets:[{
+label:"Performance",
+data:[70,50,80],
+backgroundColor:"#6366f1"
+}]
+}
+});
+
+// PIE CHART
+new Chart(document.getElementById("pieChart"),{
+type:"pie",
+data:{
+labels:["Completed","Pending"],
+datasets:[{
+data:[completed,pending],
+backgroundColor:["green","red"]
+}]
+}
+});
+
+// PROGRESS BARS ANIMATION
+setTimeout(()=>{
+document.getElementById("math").style.width="70%";
+document.getElementById("science").style.width="50%";
+document.getElementById("english").style.width="80%";
+},500);
+
+</script>
+
+</body>
+</html>

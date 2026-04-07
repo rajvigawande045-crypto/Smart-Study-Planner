@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Plan - Smart Study Planner</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b, #0ea5e9);
+    color: #e5e7eb;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    position: fixed;
+    height: 100%;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.nav-item {
+    text-decoration: none;
+    color: #e5e7eb;
+    padding: 12px;
+    margin: 6px 0;
+    border-radius: 8px;
+    display: block;
+    transition: 0.3s;
+}
+
+.nav-item:hover {
+    background: rgba(99,102,241,0.4);
+    transform: scale(1.05);
+}
+
+.active {
+    background: rgba(56,189,248,0.3);
+}
+
+/* MAIN */
+.main {
+    margin-left: 240px;
+    padding: 25px;
+    width: 100%;
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+}
+
+/* HEADER */
+.header h1 {
+    font-size: 28px;
+}
+
+.header p {
+    color: #cbd5e1;
+    margin-bottom: 20px;
+}
+
+/* FORM */
+.form-card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #6366f1;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #4f46e5;
+}
+
+/* CARDS */
+.plan-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: rgba(255,255,255,0.08);
+    padding: 15px;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    display: inline-block;
+}
+
+.low { background: #22c55e; }
+.medium { background: #facc15; color: black; }
+.high { background: #ef4444; }
+
+.delete {
+    margin-top: 10px;
+    background: #ef4444;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Study Planner</h2>
+
+    <a class="nav-item" href="dashboard.html">📊 Dashboard</a>
+    <a class="nav-item" href="subjects.html">📘 Add Subjects</a>
+    <a class="nav-item active" href="plan.html">📅 Study Plan</a>
+    <a class="nav-item" href=" href="progress.html">📈 Progress Tracker</a>
+    <a class="nav-item" href="settings.html">⚙️ Settings</a>
+    <a class="nav-item" href="logout.html">🚪 Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="header">
+        <h1>Your Study Plan 📅</h1>
+        <p>Plan your learning efficiently using cognitive load strategy</p>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-card">
+
+        <select id="subject"></select>
+        <input type="date" id="date">
+        <input type="time" id="time">
+        <input type="number" id="duration" placeholder="Study Duration (hours)">
+
+        <select id="priority">
+            <option value="">Priority Level</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+        </select>
+
+        <button onclick="addPlan()">Add to Plan</button>
+    </div>
+
+    <!-- LIST -->
+    <div class="plan-list" id="planList"></div>
+
+</div>
+
+<script>
+
+let plans = [];
+
+/* Load subjects from localStorage */
+function loadSubjects() {
+    let subjectSelect = document.getElementById("subject");
+    let subjects = JSON.parse(localStorage.getItem("subjects")) || [];
+
+    subjectSelect.innerHTML = "<option>Select Subject</option>";
+
+    subjects.forEach(sub => {
+        let opt = document.createElement("option");
+        opt.value = sub.name;
+        opt.textContent = sub.name;
+        subjectSelect.appendChild(opt);
+    });
+}
+
+/* Add Plan */
+function addPlan() {
+    let subject = document.getElementById("subject").value;
+    let date = document.getElementById("date").value;
+    let time = document.getElementById("time").value;
+    let duration = document.getElementById("duration").value;
+    let priority = document.getElementById("priority").value;
+
+    if (!subject || !date || !time || !duration || !priority) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    let plan = { subject, date, time, duration, priority };
+    plans.push(plan);
+    renderPlans();
+}
+
+/* Render Plans */
+function renderPlans() {
+    let list = document.getElementById("planList");
+    list.innerHTML = "";
+
+    plans.forEach((p, index) => {
+        let div = document.createElement("div");
+        div.classList.add("card");
+
+        div.innerHTML = `
+            <h3>${p.subject}</h3>
+            <p>${p.date} - ${p.time}</p>
+            <p>${p.duration} hrs</p>
+            <span class="badge ${p.priority}">${p.priority.toUpperCase()}</span>
+            <button class="delete" onclick="deletePlan(${index})">Delete</button>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+/* Delete Plan */
+function deletePlan(index) {
+    plans.splice(index, 1);
+    renderPlans();
+}
+
+/* Init */
+loadSubjects();
+
+</script>
+
+</body>
+</html>

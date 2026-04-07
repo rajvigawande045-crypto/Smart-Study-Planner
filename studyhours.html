@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Hours - Smart Study Planner</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b, #0ea5e9);
+    color: #e5e7eb;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    position: fixed;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.nav-item {
+    text-decoration: none;
+    color: #e5e7eb;
+    padding: 12px;
+    margin: 6px 0;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.nav-item:hover {
+    background: rgba(99,102,241,0.4);
+    transform: scale(1.05);
+}
+
+/* MAIN */
+.main {
+    margin-left: 240px;
+    padding: 25px;
+    width: 100%;
+}
+
+/* CARD */
+.card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    max-width: 500px;
+    margin-top: 20px;
+}
+
+/* INPUT */
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+}
+
+/* BUTTON */
+button {
+    margin-top: 15px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #6366f1;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #4f46e5;
+}
+
+/* DISPLAY */
+.output {
+    margin-top: 20px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>📚 Study Planner</h2>
+
+    <a class="nav-item" href="dashboard.html">📊 Dashboard</a>
+    <a class="nav-item" href="subjects.html">📘 Subjects</a>
+    <a class="nav-item" href="studyplan.html">📅 Study Plan</a>
+    <a class="nav-item" href="studyhours.html">⏱ Study Hours</a>
+    <a class="nav-item" href="goal.html">🎯 Goals</a>
+    <a class="nav-item" href="settings.html">⚙️ Settings</a>
+    <a class="nav-item" href="logout.html">🚪 Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <h1>⏱ Study Hours Tracker</h1>
+    <p>Track how many hours you study daily</p>
+
+    <div class="card">
+
+        <label>Enter Study Hours Today</label>
+        <input type="number" id="hoursInput" placeholder="e.g. 3">
+
+        <button onclick="saveHours()">Save Hours</button>
+
+        <div class="output">
+            <p>Today's Study Hours: <span id="displayHours">0</span></p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function saveHours() {
+    let hours = document.getElementById("hoursInput").value;
+
+    if(hours === "") {
+        alert("Please enter study hours!");
+        return;
+    }
+
+    localStorage.setItem("studyHours", hours);
+    document.getElementById("displayHours").innerText = hours;
+}
+
+// Load saved data
+window.onload = function() {
+    let saved = localStorage.getItem("studyHours");
+    if(saved) {
+        document.getElementById("displayHours").innerText = saved;
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logout - Smart Study Planner</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f172a,#1e1b4b,#0ea5e9);
+    color:white;
+}
+
+/* CARD */
+.card{
+    width:90%;
+    max-width:400px;
+    text-align:center;
+    padding:30px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    animation:fadeIn 0.8s ease;
+}
+
+/* ICON */
+.icon{
+    font-size:50px;
+    animation:pulse 1.5s infinite;
+}
+
+/* TEXT */
+h1{
+    margin-top:10px;
+    font-size:24px;
+}
+
+p{
+    margin:10px 0;
+    opacity:0.8;
+}
+
+/* BUTTONS */
+.btn{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+
+/* CONFIRM */
+.logout-btn{
+    background:#22c55e;
+    color:white;
+}
+
+.logout-btn:hover{
+    box-shadow:0 0 15px #22c55e;
+    transform:scale(1.03);
+}
+
+/* CANCEL */
+.cancel-btn{
+    background:#64748b;
+    color:white;
+}
+
+.cancel-btn:hover{
+    box-shadow:0 0 15px #64748b;
+    transform:scale(1.03);
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.1);}
+    100%{transform:scale(1);}
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+    <div class="icon">🚪</div>
+    <h1>You are logging out</h1>
+    <p>Your session will be securely ended</p>
+    <p>Are you sure you want to logout?</p>
+
+    <button class="btn logout-btn" onclick="logout()">✅ Confirm Logout</button>
+    <button class="btn cancel-btn" onclick="cancel()">🔙 Cancel</button>
+</div>
+
+<script>
+
+function logout(){
+
+    // clear all app data
+    localStorage.clear();
+
+    // optional message
+    alert("You have been logged out successfully!");
+
+    // redirect to login page
+    window.location.href = "login.html";
+}
+
+function cancel(){
+    // go back to dashboard
+    window.location.href = "dashboard.html";
+}
+
+</script>
+
+</body>
+</html>

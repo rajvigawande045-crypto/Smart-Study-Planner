@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Study Planner - Subjects</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b, #0ea5e9);
+    color: #e5e7eb;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    padding: 20px;
+    position: fixed;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.nav-item {
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+    text-decoration: none;
+    color: white;
+    transition: 0.3s;
+}
+
+.nav-item:hover {
+    background: rgba(99,102,241,0.4);
+    transform: scale(1.05);
+}
+
+/* MAIN */
+.main {
+    margin-left: 240px;
+    padding: 20px;
+    width: 100%;
+}
+
+/* FORM */
+.form-card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #6366f1;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+/* SUBJECTS */
+.subjects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.subject-card {
+    background: rgba(255,255,255,0.08);
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.easy { background: #22c55e; }
+.medium { background: #facc15; color: black; }
+.hard { background: #ef4444; }
+
+.delete-btn {
+    margin-top: 10px;
+    background: #ef4444;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>📚 Study Planner</h2>
+
+    <a class="nav-item" href="dashboard.html">📊 Dashboard</a>
+    <a class="nav-item" href="studyplan.html">📅 Study Plan</a>
+    <a class="nav-item" href="studyhours.html">⏱ Study Hours</a>
+    <a class="nav-item" href="goal.html">🎯 Goals</a>
+    <a class="nav-item" href="settings.html">⚙️ Settings</a>
+    <a class="nav-item" href="logout.html">🚪 Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <h1>📘 Add Subjects</h1>
+
+    <!-- FORM -->
+    <div class="form-card">
+        <input type="text" id="name" placeholder="Subject Name">
+        <input type="text" id="code" placeholder="Subject Code">
+
+        <select id="difficulty">
+            <option value="">Select Difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+        </select>
+
+        <input type="number" id="hours" placeholder="Study Hours per Week">
+
+        <button onclick="addSubject()">Add Subject</button>
+    </div>
+
+    <!-- LIST -->
+    <div class="subjects" id="subjectList"></div>
+
+</div>
+
+<script>
+
+// Load saved subjects
+window.onload = function () {
+    let subjects = JSON.parse(localStorage.getItem("subjects")) || [];
+    subjects.forEach(renderSubject);
+};
+
+// Add subject
+function addSubject() {
+
+    let name = document.getElementById("name").value;
+    let code = document.getElementById("code").value;
+    let difficulty = document.getElementById("difficulty").value;
+    let hours = document.getElementById("hours").value;
+
+    if (!name || !code || !difficulty || !hours) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    let subject = { name, code, difficulty, hours };
+
+    let subjects = JSON.parse(localStorage.getItem("subjects")) || [];
+    subjects.push(subject);
+    localStorage.setItem("subjects", JSON.stringify(subjects));
+
+    renderSubject(subject);
+
+    document.getElementById("name").value = "";
+    document.getElementById("code").value = "";
+    document.getElementById("difficulty").value = "";
+    document.getElementById("hours").value = "";
+}
+
+// Render subject
+function renderSubject(subject) {
+    let div = document.createElement("div");
+    div.classList.add("subject-card");
+
+    div.innerHTML = `
+        <h3>${subject.name}</h3>
+        <p>Code: ${subject.code}</p>
+        <p>Hours: ${subject.hours}/week</p>
+        <span class="badge ${subject.difficulty}">${subject.difficulty.toUpperCase()}</span>
+        <button class="delete-btn" onclick="this.parentElement.remove()">Delete</button>
+    `;
+
+    document.getElementById("subjectList").appendChild(div);
+}
+
+</script>
+
+</body>
+</html>

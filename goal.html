@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goal Page - Smart Study Planner</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    display:flex;
+    background:linear-gradient(135deg,#0f172a,#1e1b4b,#0ea5e9);
+    color:white;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:250px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(15px);
+    padding:20px;
+    position:fixed;
+    height:100%;
+}
+
+.sidebar h2{
+    margin-bottom:20px;
+}
+
+.sidebar a{
+    display:block;
+    padding:12px;
+    margin:8px 0;
+    color:white;
+    text-decoration:none;
+    border-radius:10px;
+    transition:0.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+    background:rgba(99,102,241,0.6);
+}
+
+/* MAIN */
+.main{
+    margin-left:260px;
+    padding:20px;
+    width:100%;
+}
+
+/* HEADER */
+.header{
+    margin-bottom:20px;
+}
+
+.header h1{
+    font-size:28px;
+}
+
+.header p{
+    opacity:0.8;
+}
+
+/* CARD */
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+
+/* INPUTS */
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:8px;
+    background:#6366f1;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#4f46e5;
+    box-shadow:0 0 10px #6366f1;
+}
+
+/* GOAL CARD */
+.goal-card{
+    background:rgba(255,255,255,0.08);
+    padding:15px;
+    border-radius:12px;
+    margin-top:10px;
+    transition:0.3s;
+}
+
+.goal-card:hover{
+    transform:translateY(-5px);
+}
+
+.badge{
+    padding:5px 10px;
+    border-radius:8px;
+    font-size:12px;
+}
+
+.low{background:green;}
+.medium{background:orange;}
+.high{background:red;}
+
+.progress-bar{
+    height:8px;
+    background:#333;
+    border-radius:10px;
+    margin-top:8px;
+}
+
+.progress{
+    height:8px;
+    background:#38bdf8;
+    border-radius:10px;
+}
+
+.stats{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.stat-box{
+    flex:1;
+    min-width:150px;
+    padding:15px;
+    background:rgba(255,255,255,0.08);
+    border-radius:10px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .sidebar{
+        width:100%;
+        height:auto;
+        position:relative;
+    }
+    .main{
+        margin-left:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>📘 Study Planner</h2>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="subjects.html">Subjects</a>
+    <a href="plan.html">Study Plan</a>
+    <a href="progress.html">Progress</a>
+    <a href="goal.html" class="active">Goals</a>
+    <a href="login.html">Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="header">
+        <h1>🎯 Your Study Goals</h1>
+        <p>Set clear goals to improve focus, consistency, and academic performance</p>
+    </div>
+
+    <!-- STATS -->
+    <div class="card stats">
+        <div class="stat-box">
+            <h3 id="totalGoals">0</h3>
+            <p>Total Goals</p>
+        </div>
+        <div class="stat-box">
+            <h3 id="completedGoals">0</h3>
+            <p>Completed</p>
+        </div>
+        <div class="stat-box">
+            <h3 id="pendingGoals">0</h3>
+            <p>Pending</p>
+        </div>
+        <div class="stat-box">
+            <h3 id="successRate">0%</h3>
+            <p>Success Rate</p>
+        </div>
+    </div>
+
+    <!-- ADD GOAL -->
+    <div class="card">
+        <h2>Add New Goal</h2>
+
+        <input type="text" id="title" placeholder="Goal Title">
+
+        <select id="subject">
+            <option>Math</option>
+            <option>Science</option>
+            <option>English</option>
+        </select>
+
+        <input type="date" id="date">
+
+        <select id="priority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+        </select>
+
+        <button onclick="addGoal()">Add Goal</button>
+    </div>
+
+    <!-- GOAL LIST -->
+    <div class="card">
+        <h2>📋 My Goals</h2>
+        <div id="goalList"></div>
+    </div>
+
+</div>
+
+<script>
+
+let goals = JSON.parse(localStorage.getItem("goals")) || [];
+
+function addGoal(){
+    let title = document.getElementById("title").value;
+    let subject = document.getElementById("subject").value;
+    let date = document.getElementById("date").value;
+    let priority = document.getElementById("priority").value;
+
+    if(!title || !date){
+        alert("Please fill all fields");
+        return;
+    }
+
+    let goal = {
+        title,
+        subject,
+        date,
+        priority,
+        progress:0,
+        completed:false
+    };
+
+    goals.push(goal);
+    localStorage.setItem("goals", JSON.stringify(goals));
+
+    renderGoals();
+}
+
+function renderGoals(){
+
+    let list = document.getElementById("goalList");
+    list.innerHTML = "";
+
+    let completed = 0;
+
+    goals.forEach((g,index)=>{
+
+        if(g.completed) completed++;
+
+        list.innerHTML += `
+        <div class="goal-card">
+            <h3>${g.title}</h3>
+            <p>📘 ${g.subject} | 📅 ${g.date}</p>
+
+            <span class="badge ${g.priority}">
+                ${g.priority.toUpperCase()}
+            </span>
+
+            <div class="progress-bar">
+                <div class="progress" style="width:${g.progress}%"></div>
+            </div>
+
+            <br>
+
+            <button onclick="completeGoal(${index})">Mark Complete</button>
+            <button onclick="deleteGoal(${index})" style="background:red;">Delete</button>
+        </div>
+        `;
+    });
+
+    document.getElementById("totalGoals").innerText = goals.length;
+    document.getElementById("completedGoals").innerText = completed;
+    document.getElementById("pendingGoals").innerText = goals.length - completed;
+
+    let rate = goals.length ? Math.round((completed/goals.length)*100) : 0;
+    document.getElementById("successRate").innerText = rate + "%";
+}
+
+function completeGoal(index){
+    goals[index].completed = true;
+    goals[index].progress = 100;
+    localStorage.setItem("goals", JSON.stringify(goals));
+    renderGoals();
+}
+
+function deleteGoal(index){
+    goals.splice(index,1);
+    localStorage.setItem("goals", JSON.stringify(goals));
+    renderGoals();
+}
+
+renderGoals();
+
+</script>
+
+</body>
+</html>

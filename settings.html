@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - Smart Study Planner</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    display:flex;
+    background:linear-gradient(135deg,#0f172a,#1e1b4b,#0ea5e9);
+    color:white;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:250px;
+    position:fixed;
+    height:100%;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(15px);
+    padding:20px;
+}
+
+.sidebar h2{
+    margin-bottom:20px;
+}
+
+.sidebar a{
+    display:block;
+    padding:12px;
+    margin:8px 0;
+    text-decoration:none;
+    color:white;
+    border-radius:10px;
+    transition:0.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+    background:rgba(99,102,241,0.6);
+}
+
+/* MAIN */
+.main{
+    margin-left:260px;
+    padding:20px;
+    width:100%;
+}
+
+/* HEADER */
+.header h1{
+    font-size:28px;
+}
+
+.header p{
+    opacity:0.8;
+}
+
+/* CARD */
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+}
+
+/* INPUT */
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+}
+
+/* BUTTON */
+button{
+    padding:10px 15px;
+    background:#6366f1;
+    border:none;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    box-shadow:0 0 10px #6366f1;
+}
+
+/* TOGGLE */
+.toggle{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:10px 0;
+    padding:10px;
+    background:rgba(255,255,255,0.05);
+    border-radius:10px;
+}
+
+.toggle input{
+    width:20px;
+    height:20px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .sidebar{
+        width:100%;
+        position:relative;
+    }
+    .main{
+        margin-left:0;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>📘 Study Planner</h2>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="subjects.html">Subjects</a>
+    <a href="plan.html">Study Plan</a>
+    <a href="progress.html">Progress</a>
+    <a href="goal.html">Goals</a>
+    <a href="settings.html" class="active">Settings</a>
+    <a href="logout.html">Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="header">
+        <h1>⚙️ Settings</h1>
+        <p>Customize your study experience and preferences</p>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="card">
+        <h2>👤 Profile Settings</h2>
+
+        <input type="text" id="name" placeholder="Your Name">
+        <input type="email" id="email" placeholder="Email">
+
+        <select id="level">
+            <option>Beginner</option>
+            <option>Intermediate</option>
+            <option>Advanced</option>
+        </select>
+
+        <button onclick="saveProfile()">Save Profile</button>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="card">
+        <h2>🔔 Notifications</h2>
+
+        <div class="toggle">
+            <span>Daily Study Reminder</span>
+            <input type="checkbox" id="reminder">
+        </div>
+
+        <div class="toggle">
+            <span>Goal Alerts</span>
+            <input type="checkbox" id="goalAlert">
+        </div>
+
+        <div class="toggle">
+            <span>Break Reminders</span>
+            <input type="checkbox" id="break">
+        </div>
+
+        <button onclick="saveSettings()">Save Notifications</button>
+    </div>
+
+    <!-- PREFERENCES -->
+    <div class="card">
+        <h2>📊 Study Preferences</h2>
+
+        <label>Default Study Hours</label>
+        <input type="number" id="hours" min="1" max="10">
+
+        <select id="time">
+            <option>Morning</option>
+            <option>Afternoon</option>
+            <option>Evening</option>
+            <option>Night</option>
+        </select>
+
+        <button onclick="savePreferences()">Save Preferences</button>
+    </div>
+
+    <!-- DATA -->
+    <div class="card">
+        <h2>💾 Data Control</h2>
+
+        <button onclick="clearData()" style="background:red;">Clear All Data</button>
+    </div>
+
+</div>
+
+<script>
+
+/* SAVE PROFILE */
+function saveProfile(){
+    let profile = {
+        name:document.getElementById("name").value,
+        email:document.getElementById("email").value,
+        level:document.getElementById("level").value
+    };
+
+    localStorage.setItem("profile", JSON.stringify(profile));
+    alert("Profile Saved!");
+}
+
+/* SAVE NOTIFICATIONS */
+function saveSettings(){
+
+    let settings = {
+        reminder:document.getElementById("reminder").checked,
+        goalAlert:document.getElementById("goalAlert").checked,
+        break:document.getElementById("break").checked
+    };
+
+    localStorage.setItem("notifications", JSON.stringify(settings));
+    alert("Notification Settings Saved!");
+}
+
+/* SAVE PREFERENCES */
+function savePreferences(){
+
+    let prefs = {
+        hours:document.getElementById("hours").value,
+        time:document.getElementById("time").value
+    };
+
+    localStorage.setItem("preferences", JSON.stringify(prefs));
+    alert("Preferences Saved!");
+}
+
+/* CLEAR DATA */
+function clearData(){
+    if(confirm("Are you sure you want to delete all data?")){
+        localStorage.clear();
+        alert("All data cleared!");
+    }
+}
+
+/* LOAD DATA */
+window.onload = function(){
+
+    let profile = JSON.parse(localStorage.getItem("profile"));
+    if(profile){
+        document.getElementById("name").value = profile.name;
+        document.getElementById("email").value = profile.email;
+        document.getElementById("level").value = profile.level;
+    }
+
+    let settings = JSON.parse(localStorage.getItem("notifications"));
+    if(settings){
+        document.getElementById("reminder").checked = settings.reminder;
+        document.getElementById("goalAlert").checked = settings.goalAlert;
+        document.getElementById("break").checked = settings.break;
+    }
+
+    let prefs = JSON.parse(localStorage.getItem("preferences"));
+    if(prefs){
+        document.getElementById("hours").value = prefs.hours;
+        document.getElementById("time").value = prefs.time;
+    }
+};
+
+</script>
+
+</body>
+</html>

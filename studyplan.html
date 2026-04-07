@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Plan - Smart Study Planner</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    display:flex;
+    background:linear-gradient(135deg,#0f172a,#1e1b4b,#0ea5e9);
+    color:white;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:250px;
+    position:fixed;
+    height:100%;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(15px);
+    padding:20px;
+}
+
+.sidebar h2{
+    margin-bottom:20px;
+}
+
+.sidebar a{
+    display:block;
+    padding:12px;
+    margin:8px 0;
+    text-decoration:none;
+    color:white;
+    border-radius:10px;
+    transition:0.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+    background:rgba(99,102,241,0.6);
+}
+
+/* MAIN */
+.main{
+    margin-left:260px;
+    padding:20px;
+    width:100%;
+}
+
+/* HEADER */
+.header h1{
+    font-size:28px;
+}
+
+.header p{
+    opacity:0.8;
+}
+
+/* CARD */
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+}
+
+/* INPUTS */
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+}
+
+button{
+    padding:10px;
+    background:#6366f1;
+    border:none;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    box-shadow:0 0 10px #6366f1;
+}
+
+/* PLAN CARD */
+.plan-card{
+    background:rgba(255,255,255,0.08);
+    padding:15px;
+    border-radius:12px;
+    margin-top:10px;
+    transition:0.3s;
+}
+
+.plan-card:hover{
+    transform:translateY(-5px);
+}
+
+.badge{
+    padding:5px 10px;
+    border-radius:8px;
+    font-size:12px;
+}
+
+.low{background:green;}
+.medium{background:orange;}
+.high{background:red;}
+
+.stats{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.stat-box{
+    flex:1;
+    min-width:150px;
+    padding:15px;
+    background:rgba(255,255,255,0.08);
+    border-radius:10px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .sidebar{
+        width:100%;
+        position:relative;
+    }
+    .main{
+        margin-left:0;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Study Planner</h2>
+
+    <a class="nav-item" href="dashboard.html">📊 Dashboard</a>
+    <a class="nav-item" href="subjects.html">📘 Add Subjects</a>
+    <a class="nav-item" href="settings.html">⚙️ Settings</a>
+    <a class="nav-item" href="logout.html">🚪 Logout</a>
+</div>
+<!-- MAIN -->
+<div class="main">
+
+    <div class="header">
+        <h1>📅 Your Study Plan</h1>
+        <p>Organize your study schedule for better focus and consistency</p>
+    </div>
+
+    <!-- ADD PLAN -->
+    <div class="card">
+        <h2>Add Study Plan</h2>
+
+        <input type="text" id="subject" placeholder="Subject Name">
+        <input type="text" id="topic" placeholder="Topic Name">
+
+        <input type="date" id="date">
+
+        <select id="slot">
+            <option>Morning</option>
+            <option>Afternoon</option>
+            <option>Evening</option>
+            <option>Night</option>
+        </select>
+
+        <input type="number" id="duration" placeholder="Duration (hours)">
+
+        <select id="priority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+        </select>
+
+        <button onclick="addPlan()">Add Study Plan</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="card stats">
+        <div class="stat-box">
+            <h3 id="total">0</h3>
+            <p>Total Sessions</p>
+        </div>
+        <div class="stat-box">
+            <h3 id="done">0</h3>
+            <p>Completed</p>
+        </div>
+        <div class="stat-box">
+            <h3 id="pending">0</h3>
+            <p>Pending</p>
+        </div>
+        <div class="stat-box">
+            <h3 id="score">0%</h3>
+            <p>Productivity</p>
+        </div>
+    </div>
+
+    <!-- LIST -->
+    <div class="card">
+        <h2>📋 Study Plans</h2>
+        <div id="list"></div>
+    </div>
+
+</div>
+
+<script>
+
+let plans = JSON.parse(localStorage.getItem("plans")) || [];
+
+function addPlan(){
+
+    let subject = document.getElementById("subject").value;
+    let topic = document.getElementById("topic").value;
+    let date = document.getElementById("date").value;
+    let slot = document.getElementById("slot").value;
+    let duration = document.getElementById("duration").value;
+    let priority = document.getElementById("priority").value;
+
+    if(!subject || !topic || !date){
+        alert("Fill required fields");
+        return;
+    }
+
+    plans.push({
+        subject,
+        topic,
+        date,
+        slot,
+        duration,
+        priority,
+        done:false
+    });
+
+    localStorage.setItem("plans", JSON.stringify(plans));
+    renderPlans();
+}
+
+function renderPlans(){
+
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    let done = 0;
+
+    plans.forEach((p,i)=>{
+
+        if(p.done) done++;
+
+        list.innerHTML += `
+        <div class="plan-card">
+            <h3>${p.subject} - ${p.topic}</h3>
+            <p>📅 ${p.date} | ⏰ ${p.slot} | ⌛ ${p.duration} hrs</p>
+
+            <span class="badge ${p.priority}">
+                ${p.priority.toUpperCase()}
+            </span>
+
+            <br><br>
+
+            <button onclick="markDone(${i})">Mark Done</button>
+            <button onclick="deletePlan(${i})" style="background:red;">Delete</button>
+        </div>
+        `;
+    });
+
+    document.getElementById("total").innerText = plans.length;
+    document.getElementById("done").innerText = done;
+    document.getElementById("pending").innerText = plans.length - done;
+
+    let score = plans.length ? Math.round((done/plans.length)*100) : 0;
+    document.getElementById("score").innerText = score + "%";
+}
+
+function markDone(i){
+    plans[i].done = true;
+    localStorage.setItem("plans", JSON.stringify(plans));
+    renderPlans();
+}
+
+function deletePlan(i){
+    plans.splice(i,1);
+    localStorage.setItem("plans", JSON.stringify(plans));
+    renderPlans();
+}
+
+renderPlans();
+
+</script>
+
+</body>
+</html>
